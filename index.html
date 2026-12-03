@@ -42,8 +42,9 @@
     <!-- Konfigurasi Lisensi & Kode Akses (Bisa Kamu Sesuaikan) -->
     <script>
         window.LICENSE_CONFIG = {
+            // 1. Masukkan kode akses valid untuk pembeli di sini:
             validCodes: [
-                'FISIKA11-DEMO-01',
+                  'FISIKA11-DEMO-01',
                 'FISIKA11-DEMO-02',
                 'FISIKA11-DEMO-03',
                 'FISIKA11-DEMO-04',
@@ -54,51 +55,38 @@
                 'FISIKA11-DEMO-09',
                 'FISIKA11-DEMO-10',
             ],
-            // Jika true, kode akses juga disimpan & dicek di database cloud agar 1 kode = 1 perangkat antar-browser/device
-            useCloudDeviceLock: true
+            // 2. Kunci ketat 1 kode = 1 perangkat (wajib true untuk jualan)
+            strictSingleDeviceLock: true,
+            // 3. KHUSUS HOSTING GITHUB PAGES:
+            // Tempelkan object firebaseConfig dari Firebase Console (Authentication Anonymous + Firestore Database aktif)
+            // Contoh: { apiKey: "...", authDomain: "...", projectId: "...", appId: "..." }
+            customFirebaseConfig: 
+                const firebaseConfig = {
+  apiKey: "AIzaSyCT-12-7fkAhF9kSY0mcyLeCHM-EMcOpuI",
+  authDomain: "physyc-ea6b3.firebaseapp.com",
+  projectId: "physyc-ea6b3",
+  storageBucket: "physyc-ea6b3.firebasestorage.app",
+  messagingSenderId: "100472850335",
+  appId: "1:100472850335:web:961a8ee3cdb05a68c2dfaa",
+  measurementId: "G-RG38B270JP"
+};
         };
 
-        // Fungsi normalisasi kode (hapus spasi & tanda hubung berlebih agar tidak sensitif format)
+        // Fungsi normalisasi kode (hapus spasi & karakter tak terlihat)
         window.normalizeLicenseCode = function (raw) {
             return String(raw || '').trim().toUpperCase().replace(/[\s\u200B-\u200D\uFEFF]+/g, '');
         };
 
-        // Fallback sinkron jika modul Firebase belum selesai dimuat saat tombol diklik
+        // Handler sementara sebelum modul cloud selesai siap
         window.activateLicenseCode = function () {
-            const inputEl = document.getElementById('access-code-input');
             const errEl = document.getElementById('access-gate-error');
-            const rawCode = window.normalizeLicenseCode(inputEl ? inputEl.value : '');
-
-            if (!rawCode) {
-                if (errEl) {
-                    errEl.classList.remove('hidden');
-                    errEl.textContent = 'Silakan masukkan kode akses terlebih dahulu.';
-                }
-                return;
-            }
-
-            const allowed = (window.LICENSE_CONFIG && Array.isArray(window.LICENSE_CONFIG.validCodes))
-                ? window.LICENSE_CONFIG.validCodes.map((c) => window.normalizeLicenseCode(c))
-                : [];
-
-            if (!allowed.includes(rawCode)) {
-                if (errEl) {
-                    errEl.classList.remove('hidden');
-                    errEl.textContent = 'Kode akses tidak terdaftar atau tidak valid.';
-                }
-                return;
-            }
-
             if (typeof window.__cloudActivateLicenseCode === 'function') {
-                window.__cloudActivateLicenseCode(rawCode);
+                window.__cloudActivateLicenseCode();
                 return;
             }
-
-            window.__ACTIVE_LICENSE_CODE__ = rawCode;
-            const overlay = document.getElementById('access-gate-overlay');
-            if (overlay) overlay.classList.add('hidden');
-            if (typeof window.showToast === 'function') {
-                window.showToast('Lisensi ' + rawCode + ' aktif pada perangkat ini');
+            if (errEl) {
+                errEl.classList.remove('hidden');
+                errEl.textContent = 'Menghubungkan ke server verifikasi perangkat... Tunggu 1 detik lalu klik kembali.';
             }
         };
     </script>
@@ -164,7 +152,7 @@
                     </label>
                     <input id="access-code-input" type="text" autocomplete="off"
                         onkeydown="if(event.key==='Enter') activateLicenseCode()"
-                        placeholder="Contoh: FISIKA11-DEMO-01"
+                        placeholder=""
                         class="w-full px-3.5 py-2.5 text-sm font-mono uppercase bg-paper border border-rule rounded-md text-ink placeholder:text-muted focus:outline-none focus:border-navy">
                 </div>
 
@@ -178,7 +166,7 @@
 
             <div class="pt-3 border-t border-rule flex items-center justify-between text-[11px] text-muted">
                 <span>ID Perangkat: <code id="gate-device-id" class="font-mono text-ink">...</code></span>
-                <span>Kode uji coba: <code class="font-mono text-navy">FISIKA11-DEMO-01</code></span>
+                <span> <code class="font-mono text-navy"></code></span>
             </div>
         </div>
     </div>
@@ -606,16 +594,16 @@
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
         import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, doc, getDoc, setDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { getFirestore, doc, getDoc, setDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         const appId = typeof __app_id !== 'undefined' ? __app_id : 'fisika-xi-asas-store';
         let db = null;
         let authUser = null;
         let cloudReady = false;
+        let unsubscribeLicenseWatch = null;
 
-        // Buat / ambil ID unik untuk perangkat ini
+        // Buat / ambil ID unik untuk perangkat ini (bertahan selama sesi tab/window)
         function getOrCreateDeviceId() {
-            const key = 'fisika_xi_device_token_v1';
             let devId = null;
             try {
                 devId = window.name && window.name.startsWith('DEV:') ? window.name.slice(4) : null;
@@ -653,17 +641,36 @@
         }
 
         function showGate(msg = '') {
+            if (unsubscribeLicenseWatch) {
+                unsubscribeLicenseWatch();
+                unsubscribeLicenseWatch = null;
+            }
+            window.__ACTIVE_LICENSE_CODE__ = null;
             const overlay = document.getElementById('access-gate-overlay');
             if (overlay) overlay.classList.remove('hidden');
             setGateError(msg);
         }
 
         async function initCloudAuth() {
-            if (!window.LICENSE_CONFIG || !window.LICENSE_CONFIG.useCloudDeviceLock) return;
-            if (typeof __firebase_config === 'undefined' || !__firebase_config) return;
+            const statusEl = document.getElementById('gate-sync-status');
+            let firebaseConfig = null;
+
+            if (window.LICENSE_CONFIG && window.LICENSE_CONFIG.customFirebaseConfig) {
+                firebaseConfig = window.LICENSE_CONFIG.customFirebaseConfig;
+            } else if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+                firebaseConfig = JSON.parse(__firebase_config);
+            }
+
+            if (!firebaseConfig) {
+                cloudReady = false;
+                if (statusEl) {
+                    statusEl.textContent = 'Server Lisensi Belum Diatur';
+                    statusEl.className = 'text-crimson';
+                }
+                return;
+            }
 
             try {
-                const firebaseConfig = JSON.parse(__firebase_config);
                 const app = initializeApp(firebaseConfig);
                 const auth = getAuth(app);
                 db = getFirestore(app);
@@ -676,15 +683,38 @@
                     authUser = cred.user;
                 }
                 cloudReady = Boolean(authUser);
-                const statusEl = document.getElementById('gate-sync-status');
-                if (statusEl && cloudReady) statusEl.textContent = 'Cloud Lock Aktif';
+                if (statusEl && cloudReady) {
+                    statusEl.textContent = 'Strict 1-Device Lock Aktif';
+                    statusEl.className = 'text-sage';
+                }
             } catch (err) {
                 cloudReady = false;
+                if (statusEl) {
+                    statusEl.textContent = 'Gagal Koneksi Server';
+                    statusEl.className = 'text-crimson';
+                }
             }
         }
 
         function getLicenseDocRef(code) {
             return doc(db, 'artifacts', appId, 'public', 'data', 'licenses', code);
+        }
+
+        function watchLicenseOwnership(code) {
+            if (unsubscribeLicenseWatch) unsubscribeLicenseWatch();
+            const licRef = getLicenseDocRef(code);
+            unsubscribeLicenseWatch = onSnapshot(licRef, (snap) => {
+                if (!snap.exists()) {
+                    showGate('Sesi perangkat ini telah dilepas. Masukkan kembali kode akses untuk mengaktifkan.');
+                    return;
+                }
+                const data = snap.data();
+                if (data.deviceId && data.deviceId !== deviceId) {
+                    showGate('Akses dihentikan: kode ini aktif di perangkat lain.');
+                }
+            }, (err) => {
+                // Tangani error listener tanpa memutus UI secara tiba-tiba
+            });
         }
 
         async function loadSavedProgress(code) {
@@ -735,43 +765,44 @@
                 return;
             }
 
+            // Wajib terhubung ke database cloud saat strictSingleDeviceLock aktif
+            if (!cloudReady || !db || !authUser) {
+                setGateError('Server kunci 1-perangkat belum terhubung. Jika di-hosting di GitHub Pages, pastikan customFirebaseConfig sudah diisi dan koneksi internet aktif.');
+                return;
+            }
+
             if (btnEl) {
                 btnEl.disabled = true;
-                btnEl.textContent = 'Memeriksa perangkat...';
+                btnEl.textContent = 'Mengunci perangkat...';
             }
 
             try {
-                if (cloudReady && db && authUser) {
-                    const licRef = getLicenseDocRef(rawCode);
-                    const snap = await getDoc(licRef);
+                const licRef = getLicenseDocRef(rawCode);
+                const snap = await getDoc(licRef);
 
-                    if (snap.exists()) {
-                        const data = snap.data();
-                        if (data.deviceId && data.deviceId !== deviceId) {
-                            setGateError('Kode ini sudah digunakan di perangkat lain (1 pembelian = 1 perangkat). Klik "Ganti Perangkat" pada perangkat lama jika ingin memindahkan.');
-                            return;
-                        }
-                    } else {
-                        await setDoc(licRef, {
-                            code: rawCode,
-                            deviceId,
-                            activatedAt: Date.now()
-                        });
+                if (snap.exists()) {
+                    const data = snap.data();
+                    if (data.deviceId && data.deviceId !== deviceId) {
+                        setGateError('DITOLAK: Kode ini sudah terkunci di perangkat lain (1 pembelian = 1 perangkat). Lepas kunci di perangkat lama terlebih dahulu jika ingin pindah perangkat.');
+                        return;
                     }
-
-                    await loadSavedProgress(rawCode);
+                } else {
+                    await setDoc(licRef, {
+                        code: rawCode,
+                        deviceId,
+                        activatedAt: Date.now()
+                    });
                 }
 
+                await loadSavedProgress(rawCode);
+                watchLicenseOwnership(rawCode);
                 unlockGate(rawCode);
+
                 if (typeof window.showToast === 'function') {
-                    window.showToast(`Lisensi ${rawCode} aktif pada perangkat ini`);
+                    window.showToast(`Lisensi ${rawCode} terkunci pada perangkat ini`);
                 }
             } catch (err) {
-                // Jika koneksi cloud gagal/terbatas, tetap izinkan kode yang valid di daftar lokal
-                unlockGate(rawCode);
-                if (typeof window.showToast === 'function') {
-                    window.showToast(`Lisensi ${rawCode} aktif (mode lokal)`);
-                }
+                setGateError('Gagal memverifikasi kunci perangkat ke server. Periksa koneksi internet lalu coba lagi.');
             } finally {
                 if (btnEl) {
                     btnEl.disabled = false;
@@ -799,10 +830,9 @@
                 }
             } catch (e) {}
 
-            window.__ACTIVE_LICENSE_CODE__ = null;
             const inputEl = document.getElementById('access-code-input');
             if (inputEl) inputEl.value = '';
-            showGate('Kunci perangkat ini telah dilepas. Masukkan kode akses untuk mengaktifkan kembali.');
+            showGate('Kunci perangkat ini telah dilepas. Kode sekarang bisa digunakan di perangkat lain.');
         };
 
         initCloudAuth();
