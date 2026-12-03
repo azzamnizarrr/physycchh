@@ -44,7 +44,7 @@
         window.LICENSE_CONFIG = {
             // 1. Masukkan kode akses valid untuk pembeli di sini:
             validCodes: [
-                  'FISIKA11-DEMO-01',
+                'FISIKA11-DEMO-01',
                 'FISIKA11-DEMO-02',
                 'FISIKA11-DEMO-03',
                 'FISIKA11-DEMO-04',
@@ -61,14 +61,14 @@
             // Tempelkan object firebaseConfig dari Firebase Console (Authentication Anonymous + Firestore Database aktif)
             // Contoh: { apiKey: "...", authDomain: "...", projectId: "...", appId: "..." }
             customFirebaseConfig: {
-  apiKey: "AIzaSyCT-12-7fkAhF9kSY0mcyLeCHM-EMcOpuI",
-  authDomain: "physyc-ea6b3.firebaseapp.com",
-  projectId: "physyc-ea6b3",
-  storageBucket: "physyc-ea6b3.firebasestorage.app",
-  messagingSenderId: "100472850335",
-  appId: "1:100472850335:web:961a8ee3cdb05a68c2dfaa",
-  measurementId: "G-RG38B270JP"
-};
+                apiKey: "AIzaSyCT-12-7fkAhF9kSY0mcyLeCHM-EMcOpuI",
+                authDomain: "physyc-ea6b3.firebaseapp.com",
+                projectId: "physyc-ea6b3",
+                storageBucket: "physyc-ea6b3.firebasestorage.app",
+                messagingSenderId: "100472850335",
+                appId: "1:100472850335:web:961a8ee3cdb05a68c2dfaa",
+                measurementId: "G-RG38B270JP"
+            }
         };
 
         // Fungsi normalisasi kode (hapus spasi & karakter tak terlihat)
@@ -151,7 +151,7 @@
                     </label>
                     <input id="access-code-input" type="text" autocomplete="off"
                         onkeydown="if(event.key==='Enter') activateLicenseCode()"
-                        placeholder=""
+                        placeholder="Contoh: FISIKA11-DEMO-01"
                         class="w-full px-3.5 py-2.5 text-sm font-mono uppercase bg-paper border border-rule rounded-md text-ink placeholder:text-muted focus:outline-none focus:border-navy">
                 </div>
 
@@ -165,7 +165,7 @@
 
             <div class="pt-3 border-t border-rule flex items-center justify-between text-[11px] text-muted">
                 <span>ID Perangkat: <code id="gate-device-id" class="font-mono text-ink">...</code></span>
-                <span> <code class="font-mono text-navy"></code></span>
+                <span>Kode uji coba: <code class="font-mono text-navy">FISIKA11-DEMO-01</code></span>
             </div>
         </div>
     </div>
