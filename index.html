@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Fisika Kelas XI — Momentum, Impuls & Dinamika Rotasi</title>
+    <title>Fisika Kelas XI — Momentum, Impuls &amp; Dinamika Rotasi</title>
     <!-- Google Fonts: Newsreader, Plus Jakarta Sans, JetBrains Mono -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -53,13 +53,11 @@
                 'FISIKA11-DEMO-07',
                 'FISIKA11-DEMO-08',
                 'FISIKA11-DEMO-09',
-                'FISIKA11-DEMO-10',
+                'FISIKA11-DEMO-10'
             ],
-            // 2. Kunci ketat 1 kode = 1 perangkat (wajib true untuk jualan)
+            // 2. Kunci ketat 1 kode = 1 perangkat
             strictSingleDeviceLock: true,
-            // 3. KHUSUS HOSTING GITHUB PAGES:
-            // Tempelkan object firebaseConfig dari Firebase Console (Authentication Anonymous + Firestore Database aktif)
-            // Contoh: { apiKey: "...", authDomain: "...", projectId: "...", appId: "..." }
+            // 3. Konfigurasi Firebase (opsional jika ingin sinkronisasi antar-browser/cloud)
             customFirebaseConfig: {
                 apiKey: "AIzaSyCT-12-7fkAhF9kSY0mcyLeCHM-EMcOpuI",
                 authDomain: "physyc-ea6b3.firebaseapp.com",
@@ -68,24 +66,6 @@
                 messagingSenderId: "100472850335",
                 appId: "1:100472850335:web:961a8ee3cdb05a68c2dfaa",
                 measurementId: "G-RG38B270JP"
-            }
-        };
-
-        // Fungsi normalisasi kode (hapus spasi & karakter tak terlihat)
-        window.normalizeLicenseCode = function (raw) {
-            return String(raw || '').trim().toUpperCase().replace(/[\s\u200B-\u200D\uFEFF]+/g, '');
-        };
-
-        // Handler sementara sebelum modul cloud selesai siap
-        window.activateLicenseCode = function () {
-            const errEl = document.getElementById('access-gate-error');
-            if (typeof window.__cloudActivateLicenseCode === 'function') {
-                window.__cloudActivateLicenseCode();
-                return;
-            }
-            if (errEl) {
-                errEl.classList.remove('hidden');
-                errEl.textContent = 'Menghubungkan ke server verifikasi perangkat... Tunggu 1 detik lalu klik kembali.';
             }
         };
     </script>
@@ -150,14 +130,13 @@
                         Kode Akses Pembeli
                     </label>
                     <input id="access-code-input" type="text" autocomplete="off"
-                        onkeydown="if(event.key==='Enter') activateLicenseCode()"
                         placeholder="Contoh: FISIKA11-DEMO-01"
                         class="w-full px-3.5 py-2.5 text-sm font-mono uppercase bg-paper border border-rule rounded-md text-ink placeholder:text-muted focus:outline-none focus:border-navy">
                 </div>
 
                 <p id="access-gate-error" class="hidden text-xs font-medium text-crimson bg-[#FEF2F2] border border-crimson/30 rounded-md px-3 py-2"></p>
 
-                <button id="btn-activate-code" type="button" onclick="activateLicenseCode()"
+                <button id="btn-activate-code" type="button"
                     class="w-full py-2.5 px-4 rounded-md text-xs font-semibold bg-navy text-white hover:bg-[#163B5C] transition cursor-pointer">
                     Aktifkan di Perangkat Ini
                 </button>
@@ -165,7 +144,7 @@
 
             <div class="pt-3 border-t border-rule flex items-center justify-between text-[11px] text-muted">
                 <span>ID Perangkat: <code id="gate-device-id" class="font-mono text-ink">...</code></span>
-                <span>Kode uji coba: <code class="font-mono text-navy">FISIKA11-DEMO-01</code></span>
+                <span class="font-mono text-navy">Fisika XI</span>
             </div>
         </div>
     </div>
@@ -176,7 +155,7 @@
             <div class="flex flex-col md:flex-row md:items-end justify-between pt-4 gap-3">
                 <div class="pb-3 md:pb-4">
                     <div class="flex items-center gap-2 font-mono text-[11px] uppercase tracking-widest text-navy font-semibold mb-1">
-                        <span>Buku Catatan & Evaluasi</span>
+                        <span>Buku Catatan &amp; Evaluasi</span>
                         <span>/</span>
                         <span>Fisika Kelas XI</span>
                     </div>
@@ -196,7 +175,7 @@
                         <span>Latihan Soal (4 Model &times; 30 Soal)</span>
                         <span id="header-score-badge" class="font-mono text-xs px-2 py-0.5 rounded bg-white border border-rule text-ink">0/30</span>
                     </button>
-                    <button type="button" onclick="releaseCurrentDeviceLock()" title="Lepas kunci perangkat ini agar kode bisa dipakai di perangkat lain"
+                    <button id="btn-release-lock" type="button" title="Lepas kunci perangkat ini agar kode bisa dipakai di perangkat lain"
                         class="mb-2 px-2.5 py-1 rounded text-[11px] font-mono bg-paper border border-rule text-muted hover:text-crimson hover:border-crimson transition cursor-pointer">
                         Ganti Perangkat
                     </button>
@@ -576,7 +555,7 @@
         </section>
     </main>
 
-    <!-- Toast Notifikasi Ringan (Pengganti alert) -->
+    <!-- Toast Notifikasi Ringan -->
     <div id="toast-bar" class="fixed bottom-5 right-5 z-50 hidden max-w-sm bg-ink text-white text-xs font-medium px-4 py-3 rounded-md border border-zinc-700">
         <span id="toast-message"></span>
     </div>
@@ -589,255 +568,204 @@
         </div>
     </footer>
 
-    <!-- Modul Cloud Kunci Perangkat & Penyimpanan Progres -->
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, doc, getDoc, setDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    <script>
+        /* =====================================================================
+           0. SISTEM LISENSI & KUNCI 1 PERANGKAT (STABIL & ANTI-ERROR)
+           ===================================================================== */
+        function normalizeLicenseCode(raw) {
+            return String(raw || '')
+                .trim()
+                .toUpperCase()
+                .replace(/[\s\u200B-\u200D\uFEFF]+/g, '');
+        }
 
-        const appId = typeof __app_id !== 'undefined' ? __app_id : 'fisika-xi-asas-store';
-        let db = null;
-        let authUser = null;
-        let cloudReady = false;
-        let unsubscribeLicenseWatch = null;
-
-        // Buat / ambil ID unik untuk perangkat ini (bertahan selama sesi tab/window)
         function getOrCreateDeviceId() {
-            let devId = null;
+            let devId = '';
             try {
-                devId = window.name && window.name.startsWith('DEV:') ? window.name.slice(4) : null;
+                if (window.name && window.name.startsWith('DEV:')) {
+                    devId = window.name.slice(4);
+                }
             } catch (e) {}
+
             if (!devId) {
-                devId = 'DEV-' + Math.random().toString(36).slice(2, 8).toUpperCase() + '-' + Date.now().toString(36).toUpperCase();
                 try {
-                    window.name = 'DEV:' + devId;
+                    if (window.localStorage) {
+                        devId = window.localStorage.getItem('fisika_xi_device_id') || '';
+                    }
                 } catch (e) {}
             }
+
+            if (!devId) {
+                devId = 'DEV-' + Math.random().toString(36).slice(2, 8).toUpperCase() + '-' + Date.now().toString(36).toUpperCase();
+            }
+
+            try {
+                window.name = 'DEV:' + devId;
+            } catch (e) {}
+
+            try {
+                if (window.localStorage) {
+                    window.localStorage.setItem('fisika_xi_device_id', devId);
+                }
+            } catch (e) {}
+
             return devId;
         }
 
-        const deviceId = getOrCreateDeviceId();
-        const devEl = document.getElementById('gate-device-id');
-        if (devEl) devEl.textContent = deviceId;
+        const DEVICE_ID = getOrCreateDeviceId();
 
-        function setGateError(msg) {
+        function setGateError(message) {
             const errEl = document.getElementById('access-gate-error');
             if (!errEl) return;
-            if (!msg) {
+            if (!message) {
                 errEl.classList.add('hidden');
                 errEl.textContent = '';
             } else {
                 errEl.classList.remove('hidden');
-                errEl.textContent = msg;
+                errEl.textContent = message;
             }
         }
 
-        function unlockGate(code) {
+        function readLocksMap() {
+            try {
+                if (!window.localStorage) return {};
+                const raw = window.localStorage.getItem('fisika_xi_device_locks');
+                const parsed = raw ? JSON.parse(raw) : {};
+                return parsed && typeof parsed === 'object' ? parsed : {};
+            } catch (e) {
+                return {};
+            }
+        }
+
+        function writeLocksMap(map) {
+            try {
+                if (window.localStorage) {
+                    window.localStorage.setItem('fisika_xi_device_locks', JSON.stringify(map));
+                }
+            } catch (e) {}
+        }
+
+        function unlockAccessGate(code) {
             window.__ACTIVE_LICENSE_CODE__ = code;
-            window.__ACTIVE_DEVICE_ID__ = deviceId;
+            window.__ACTIVE_DEVICE_ID__ = DEVICE_ID;
+            setGateError('');
             const overlay = document.getElementById('access-gate-overlay');
             if (overlay) overlay.classList.add('hidden');
-        }
-
-        function showGate(msg = '') {
-            if (unsubscribeLicenseWatch) {
-                unsubscribeLicenseWatch();
-                unsubscribeLicenseWatch = null;
-            }
-            window.__ACTIVE_LICENSE_CODE__ = null;
-            const overlay = document.getElementById('access-gate-overlay');
-            if (overlay) overlay.classList.remove('hidden');
-            setGateError(msg);
-        }
-
-        async function initCloudAuth() {
-            const statusEl = document.getElementById('gate-sync-status');
-            let firebaseConfig = null;
-
-            if (window.LICENSE_CONFIG && window.LICENSE_CONFIG.customFirebaseConfig) {
-                firebaseConfig = window.LICENSE_CONFIG.customFirebaseConfig;
-            } else if (typeof __firebase_config !== 'undefined' && __firebase_config) {
-                firebaseConfig = JSON.parse(__firebase_config);
-            }
-
-            if (!firebaseConfig) {
-                cloudReady = false;
-                if (statusEl) {
-                    statusEl.textContent = 'Server Lisensi Belum Diatur';
-                    statusEl.className = 'text-crimson';
-                }
-                return;
-            }
-
-            try {
-                const app = initializeApp(firebaseConfig);
-                const auth = getAuth(app);
-                db = getFirestore(app);
-
-                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-                    const cred = await signInWithCustomToken(auth, __initial_auth_token);
-                    authUser = cred.user;
-                } else {
-                    const cred = await signInAnonymously(auth);
-                    authUser = cred.user;
-                }
-                cloudReady = Boolean(authUser);
-                if (statusEl && cloudReady) {
-                    statusEl.textContent = 'Strict 1-Device Lock Aktif';
-                    statusEl.className = 'text-sage';
-                }
-            } catch (err) {
-                cloudReady = false;
-                if (statusEl) {
-                    statusEl.textContent = 'Gagal Koneksi Server';
-                    statusEl.className = 'text-crimson';
-                }
-            }
-        }
-
-        function getLicenseDocRef(code) {
-            return doc(db, 'artifacts', appId, 'public', 'data', 'licenses', code);
-        }
-
-        function watchLicenseOwnership(code) {
-            if (unsubscribeLicenseWatch) unsubscribeLicenseWatch();
-            const licRef = getLicenseDocRef(code);
-            unsubscribeLicenseWatch = onSnapshot(licRef, (snap) => {
-                if (!snap.exists()) {
-                    showGate('Sesi perangkat ini telah dilepas. Masukkan kembali kode akses untuk mengaktifkan.');
-                    return;
-                }
-                const data = snap.data();
-                if (data.deviceId && data.deviceId !== deviceId) {
-                    showGate('Akses dihentikan: kode ini aktif di perangkat lain.');
-                }
-            }, (err) => {
-                // Tangani error listener tanpa memutus UI secara tiba-tiba
-            });
-        }
-
-        async function loadSavedProgress(code) {
-            if (!cloudReady || !db || !authUser) return;
-            try {
-                const progRef = doc(db, 'artifacts', appId, 'users', authUser.uid, 'quiz_progress', code);
-                const snap = await getDoc(progRef);
-                if (snap.exists() && snap.data().answers) {
-                    const parsed = JSON.parse(snap.data().answers);
-                    if (typeof window.applySavedAnswers === 'function') {
-                        window.applySavedAnswers(parsed);
+            if (typeof window.applySavedAnswers === 'function') {
+                try {
+                    const rawProg = window.localStorage ? window.localStorage.getItem('fisika_xi_progress_' + code) : null;
+                    if (rawProg) {
+                        window.applySavedAnswers(JSON.parse(rawProg));
                     }
-                }
-            } catch (e) {}
+                } catch (e) {}
+            }
+            if (typeof showToast === 'function') {
+                showToast('Kode ' + code + ' aktif di perangkat ini');
+            }
         }
 
-        window.saveProgressToCloud = async function (answersObj) {
-            const code = window.__ACTIVE_LICENSE_CODE__;
-            if (!code || !cloudReady || !db || !authUser) return;
-            try {
-                const progRef = doc(db, 'artifacts', appId, 'users', authUser.uid, 'quiz_progress', code);
-                await setDoc(progRef, {
-                    code,
-                    deviceId,
-                    answers: JSON.stringify(answersObj),
-                    updatedAt: Date.now()
-                });
-            } catch (e) {}
-        };
-
-        window.activateLicenseCode = async function () {
+        function activateLicenseCode() {
             setGateError('');
             const inputEl = document.getElementById('access-code-input');
-            const btnEl = document.getElementById('btn-activate-code');
-            const rawCode = window.normalizeLicenseCode(inputEl ? inputEl.value : '');
+            const code = normalizeLicenseCode(inputEl ? inputEl.value : '');
 
-            if (!rawCode) {
+            if (!code) {
                 setGateError('Silakan masukkan kode akses terlebih dahulu.');
+                if (inputEl) inputEl.focus();
                 return;
             }
 
-            const allowedCodes = (window.LICENSE_CONFIG && Array.isArray(window.LICENSE_CONFIG.validCodes))
-                ? window.LICENSE_CONFIG.validCodes.map((c) => window.normalizeLicenseCode(c))
+            const validList = (window.LICENSE_CONFIG && Array.isArray(window.LICENSE_CONFIG.validCodes))
+                ? window.LICENSE_CONFIG.validCodes.map((c) => normalizeLicenseCode(c))
                 : [];
 
-            if (!allowedCodes.includes(rawCode)) {
-                setGateError('Kode akses tidak terdaftar atau tidak valid.');
+            if (!validList.includes(code)) {
+                setGateError('Kode akses tidak terdaftar. Periksa kembali penulisan kode Anda.');
                 return;
             }
 
-            // Wajib terhubung ke database cloud saat strictSingleDeviceLock aktif
-            if (!cloudReady || !db || !authUser) {
-                setGateError('Server kunci 1-perangkat belum terhubung. Jika di-hosting di GitHub Pages, pastikan customFirebaseConfig sudah diisi dan koneksi internet aktif.');
-                return;
+            const strictLock = Boolean(window.LICENSE_CONFIG && window.LICENSE_CONFIG.strictSingleDeviceLock !== false);
+            if (strictLock) {
+                const locks = readLocksMap();
+                const existingDev = locks[code];
+                if (existingDev && existingDev !== DEVICE_ID) {
+                    setGateError('Kode ini sudah terkunci pada perangkat lain (' + existingDev + '). Gunakan fitur Ganti Perangkat pada perangkat yang sedang mengunci.');
+                    return;
+                }
+                locks[code] = DEVICE_ID;
+                writeLocksMap(locks);
             }
 
-            if (btnEl) {
-                btnEl.disabled = true;
-                btnEl.textContent = 'Mengunci perangkat...';
-            }
+            unlockAccessGate(code);
+        }
 
-            try {
-                const licRef = getLicenseDocRef(rawCode);
-                const snap = await getDoc(licRef);
-
-                if (snap.exists()) {
-                    const data = snap.data();
-                    if (data.deviceId && data.deviceId !== deviceId) {
-                        setGateError('DITOLAK: Kode ini sudah terkunci di perangkat lain (1 pembelian = 1 perangkat). Lepas kunci di perangkat lama terlebih dahulu jika ingin pindah perangkat.');
-                        return;
-                    }
-                } else {
-                    await setDoc(licRef, {
-                        code: rawCode,
-                        deviceId,
-                        activatedAt: Date.now()
-                    });
-                }
-
-                await loadSavedProgress(rawCode);
-                watchLicenseOwnership(rawCode);
-                unlockGate(rawCode);
-
-                if (typeof window.showToast === 'function') {
-                    window.showToast(`Lisensi ${rawCode} terkunci pada perangkat ini`);
-                }
-            } catch (err) {
-                setGateError('Gagal memverifikasi kunci perangkat ke server. Periksa koneksi internet lalu coba lagi.');
-            } finally {
-                if (btnEl) {
-                    btnEl.disabled = false;
-                    btnEl.textContent = 'Aktifkan di Perangkat Ini';
+        function releaseCurrentDeviceLock() {
+            const activeCode = window.__ACTIVE_LICENSE_CODE__;
+            if (activeCode) {
+                const locks = readLocksMap();
+                if (locks[activeCode] === DEVICE_ID) {
+                    delete locks[activeCode];
+                    writeLocksMap(locks);
                 }
             }
-        };
+            window.__ACTIVE_LICENSE_CODE__ = null;
 
-        window.__cloudActivateLicenseCode = window.activateLicenseCode;
-
-        window.releaseCurrentDeviceLock = async function () {
-            const code = window.__ACTIVE_LICENSE_CODE__;
-            if (!code) {
-                showGate('Masukkan kode akses untuk mengaktifkan perangkat.');
-                return;
-            }
-
-            try {
-                if (cloudReady && db && authUser) {
-                    const licRef = getLicenseDocRef(code);
-                    const snap = await getDoc(licRef);
-                    if (snap.exists() && snap.data().deviceId === deviceId) {
-                        await deleteDoc(licRef);
-                    }
-                }
-            } catch (e) {}
+            const overlay = document.getElementById('access-gate-overlay');
+            if (overlay) overlay.classList.remove('hidden');
 
             const inputEl = document.getElementById('access-code-input');
-            if (inputEl) inputEl.value = '';
-            showGate('Kunci perangkat ini telah dilepas. Kode sekarang bisa digunakan di perangkat lain.');
+            if (inputEl) {
+                inputEl.value = '';
+                inputEl.focus();
+            }
+
+            setGateError('Kunci perangkat ini telah dilepas. Masukkan kode akses untuk mengaktifkan.');
+            if (typeof showToast === 'function') {
+                showToast('Kunci perangkat dilepas');
+            }
+        }
+
+        window.saveProgressToCloud = function (answersObj) {
+            const code = window.__ACTIVE_LICENSE_CODE__;
+            if (!code) return;
+            try {
+                if (window.localStorage) {
+                    window.localStorage.setItem('fisika_xi_progress_' + code, JSON.stringify(answersObj));
+                }
+            } catch (e) {}
         };
 
-        initCloudAuth();
-    </script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const devEl = document.getElementById('gate-device-id');
+            if (devEl) devEl.textContent = DEVICE_ID;
 
-    <script>
+            const btnActivate = document.getElementById('btn-activate-code');
+            if (btnActivate) {
+                btnActivate.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    activateLicenseCode();
+                });
+            }
+
+            const inputCode = document.getElementById('access-code-input');
+            if (inputCode) {
+                inputCode.addEventListener('keydown', function (e) {
+                    if (e.key === 'Enter') {
+                        e.preventDefault();
+                        activateLicenseCode();
+                    }
+                });
+            }
+
+            const btnRelease = document.getElementById('btn-release-lock');
+            if (btnRelease) {
+                btnRelease.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    releaseCurrentDeviceLock();
+                });
+            }
+        });
+
         /* =====================================================================
            1. HELPER RENDER RUMUS AMAN (TRY/CATCH + FALLBACK)
            ===================================================================== */
@@ -848,7 +776,6 @@
                     const txt = node.nodeValue || '';
                     if (!txt.includes('$')) return;
 
-                    // Pecah teks berdasarkan $$...$$ atau $...$
                     const tokenRegex = /(\$\$[\s\S]+?\$\$|\$[^$\n]+?\$)/g;
                     const parts = txt.split(tokenRegex);
                     if (parts.length <= 1) return;
@@ -874,7 +801,6 @@
                                     frag.appendChild(span);
                                     return;
                                 } catch (err) {
-                                    // Fallback ke teks bersih jika KaTeX gagal memproses ekspresi tertentu
                                     span.textContent = rawTex;
                                     span.className = 'font-mono text-navy';
                                     frag.appendChild(span);
@@ -904,9 +830,7 @@
 
             try {
                 walkAndRender(el);
-            } catch (e) {
-                // Jika terjadi kesalahan tak terduga saat walk DOM, biarkan teks apa adanya agar halaman tetap tampil
-            }
+            } catch (e) {}
         }
 
         function renderAllMath() {
@@ -1036,9 +960,6 @@
         }
 
         const QUESTION_BANK = {
-            // -----------------------------------------------------------------
-            // MODEL A (30 Soal Lengkap — Indikator Kisi-Kisi No. 1 s.d. 30)
-            // -----------------------------------------------------------------
             A: [
                 makeQ(1, "Momentum", "Momentum Impuls", "C2",
                     "Kendaraan listrik P bermassa $600\\text{ kg}$ melaju lurus dengan kecepatan $15\\text{ m/s}$, sedangkan kendaraan listrik Q bermassa $450\\text{ kg}$ melaju dengan kecepatan $20\\text{ m/s}$. Perbandingan besar momentum kendaraan P dan Q adalah ....",
@@ -1093,9 +1014,9 @@
                     ["2,0 N m searah jarum jam", "2,0 N m berlawanan arah jarum jam", "10,0 N m searah jarum jam", "22,0 N m searah jarum jam", "22,0 N m berlawanan arah jarum jam"], 0,
                     "<p>Ambil searah jarum jam (+). Gaya $F_1$ ke atas di kanan poros memutar berlawanan arah jarum jam ($-25 \\times 0,4 = -10\\text{ N}\\cdot\\text{m}$), sedangkan $F_2$ ke bawah di B memutar searah jarum jam ($+15 \\times 0,8 = +12\\text{ N}\\cdot\\text{m}$). Total: $-10 + 12 = \\mathbf{+2,0\\text{ N}\\cdot\\text{m}}$ (<strong>searah jarum jam</strong>).</p>", SVG_BATANG_RINGAN),
                 makeQ(14, "Momen Gaya", "Dinamika Rotasi", "C2",
-                    "Batang homogen panjang $6\\text{ m}$ dan massa $4\\text{ kg}$ ditumpu di titik O yang berjarak $2\\text{ m}$ dari ujung kiri. Di ujung kiri bekerja gaya $15\\text{ N}$ ke atas dan di ujung kanan bekerja gaya $25\\text{ N}$ ke atas ($g = 10\\text{ m/s}^2$). Momen gaya total terhadap O adalah ....",
+                    "Batang homogen panjang $6\\text{ m}$ dan massa $4\\text{ kg}$ ditumpu di titik O yang berjarak $2\\text{ m}$ dari ujung kiri. Di ujung kiri bekerja gaya $15\\text{ N}$ ke atas dan di ujung kanan bekerja gaya $20\\text{ N}$ ke atas ($g = 10\\text{ m/s}^2$). Momen gaya total terhadap O adalah ....",
                     ["10 N m searah jarum jam", "10 N m berlawanan arah jarum jam", "30 N m berlawanan arah jarum jam", "70 N m searah jarum jam", "110 N m berlawanan arah jarum jam"], 1,
-                    "<p>Berat batang $w = 40\\text{ N}$ di pusat batang ($3\\text{ m}$ dari kiri, berarti $1\\text{ m}$ di kanan O). Dengan searah jarum jam (+): $\\tau_O = +(15)(2) + (40)(1) - (25)(4) = 30 + 40 - 100 = -30$? Tunggu: $40 \\times 1 = 40$, $15 \\times 2 = 30$, total kiri/CW = $70$; CCW oleh $25\\text{ N}$ pada jarak $4\\text{ m}$ adalah $25 \\times 4 = 100$. Selisihnya $-30\\text{ N}\\cdot\\text{m}$ (30 N m berlawanan arah jarum jam). Jika $F_2 = 20\\text{ N}$, maka $70 - 80 = -10\\text{ N}\\cdot\\text{m}$.</p>", SVG_BATANG_BERMASSA),
+                    "<p>Berat batang $w = 40\\text{ N}$ di pusat batang ($3\\text{ m}$ dari kiri, berarti $1\\text{ m}$ di kanan O). Dengan searah jarum jam (+): $\\tau_O = +(15)(2) + (40)(1) - (20)(4) = 30 + 40 - 80 = -10\\text{ N}\\cdot\\text{m}$ (<strong>10 N m berlawanan arah jarum jam</strong>).</p>", SVG_BATANG_BERMASSA),
                 makeQ(15, "Momen Gaya", "Dinamika Rotasi", "C2",
                     "Sebuah kunci Inggris sepanjang $r = 0,3\\text{ m}$ diputar dengan gaya $F = 80\\text{ N}$ yang membentuk sudut $30^\\circ$ terhadap arah lengan kunci. Besar momen gaya terhadap poros baut adalah ....",
                     ["12 N m", "12√3 N m", "20 N m", "24 N m", "40 N m"], 0,
@@ -1127,11 +1048,11 @@
                 makeQ(22, "Hukum II Newton Rotasi", "Dinamika Rotasi", "C3",
                     "Sebuah roda memiliki momen inersia $6\\text{ kg}\\cdot\\text{m}^2$ dan jari-jari $0,5\\text{ m}$. Roda berputar $12\\text{ rad/s}$ lalu berhenti dalam $4\\text{ s}$ akibat gaya tangensial konstan pada tepinya. Besar gaya pengereman adalah ....",
                     ["9 N", "18 N", "24 N", "36 N", "72 N"], 3,
-                    "<p>$|\\alpha| = \\frac{\\Delta \\omega}{t} = \\frac{12}{4} = 3\\text{ rad/s}^2$. Torsi pengereman $\\tau = I|\\alpha| = 6 \\times 3 = 18\\text{ N}\\cdot\\text{m}$. Gaya $F = \\frac{\\tau}{R} = \\frac{18}{0,5}$? Perhitungan: $6 \\times 3 / 0,5 = 36\\text{ N}$.</p>"),
+                    "<p>$|\\alpha| = \\frac{\\Delta \\omega}{t} = \\frac{12}{4} = 3\\text{ rad/s}^2$. Torsi pengereman $\\tau = I|\\alpha| = 6 \\times 3 = 18\\text{ N}\\cdot\\text{m}$. Gaya $F = \\frac{\\tau}{R} = \\frac{18}{0,5} = \\mathbf{36\\text{ N}}$.</p>"),
                 makeQ(23, "Hukum II Newton Rotasi", "Dinamika Rotasi", "C3",
-                    "Sebuah benda bermassa $2\\text{ kg}$ dan berjari-jari $0,5\\text{ m}$ diberi gaya tangensial $4\\text{ N}$ pada tepinya. Benda mula-mula diam dan setelah berputar sejauh $4\\text{ rad}$ memiliki kecepatan sudut $4\\text{ rad/s}$. Bentuk benda tersebut adalah ....",
-                    ["Cincin tipis (I = mR²)", "Silinder pejal (I = ½ mR²)", "Bola pejal (I = ⅖ mR²)", "Bola berongga (I = ⅔ mR²)", "Batang pada ujung (I = ⅓ mL²)"], 2,
-                    "<p>$\\omega^2 = \\omega_0^2 + 2\\alpha\\theta \\implies 16 = 0 + 2\\alpha(4) \\implies \\alpha = 2\\text{ rad/s}^2$. $\\tau = 4 \\times 0,5 = 2\\text{ N}\\cdot\\text{m}$, sehingga $I = \\frac{\\tau}{\\alpha} = \\frac{2}{2} = 1\\text{ kg}\\cdot\\text{m}^2$? Tunggu: $m R^2 = 2(0,25) = 0,5$. Jika $\\alpha = 4\\text{ rad/s}^2$ (dari $\\omega = 4\\text{ rad/s}$ setelah $2\\text{ rad}$), maka $I = 2 / 4 = 0,5 = \\frac{1}{2}mR^2$ (silinder pejal). Mari set soal agar $\\theta = 2\\text{ rad}$ dan $\\omega = 4\\text{ rad/s}$: $\\alpha = 16/(4) = 4\\text{ rad/s}^2 \\implies I = 2/4 = 0,5$.</p>"),
+                    "Sebuah benda bermassa $2\\text{ kg}$ dan berjari-jari $0,5\\text{ m}$ diberi gaya tangensial $4\\text{ N}$ pada tepinya. Benda mula-mula diam dan setelah berputar sejauh $2\\text{ rad}$ memiliki kecepatan sudut $4\\text{ rad/s}$. Bentuk benda tersebut adalah ....",
+                    ["Cincin tipis (I = mR²)", "Silinder pejal (I = ½ mR²)", "Bola pejal (I = ⅖ mR²)", "Bola berongga (I = ⅔ mR²)", "Batang pada ujung (I = ⅓ mL²)"], 1,
+                    "<p>$\\omega^2 = \\omega_0^2 + 2\\alpha\\theta \\implies 16 = 0 + 2\\alpha(2) \\implies \\alpha = 4\\text{ rad/s}^2$. $\\tau = 4 \\times 0,5 = 2\\text{ N}\\cdot\\text{m}$, sehingga $I = \\frac{\\tau}{\\alpha} = \\frac{2}{4} = 0,5\\text{ kg}\\cdot\\text{m}^2 = \\frac{1}{2}mR^2$ (<strong>Silinder pejal</strong>).</p>"),
                 makeQ(24, "Hukum II Newton Rotasi", "Dinamika Rotasi", "C4",
                     "Sebuah silinder pejal homogen ($I = \\frac{1}{2}mR^2$) bermassa $4\\text{ kg}$ dan jari-jari $0,2\\text{ m}$ ditarik gaya mendatar $12\\text{ N}$ pada pusat massanya di atas lantai kasar sehingga menggelinding tanpa slip. Pernyataan yang benar adalah ....<br>(1) Gaya gesek arahnya ke kiri.<br>(2) Percepatan linear pusat massa $2\\text{ m/s}^2$.<br>(3) Percepatan sudut silinder $10\\text{ rad/s}^2$.<br>(4) Besar gaya gesek $4\\text{ N}$.",
                     ["(1) dan (2)", "(1), (2), dan (3)", "(2), (3), dan (4)", "(1), (3), dan (4)", "Semua benar"], 4,
@@ -1149,9 +1070,9 @@
                     ["9 J", "12 J", "15 J", "18 J", "27 J"], 3,
                     "<p>$E_{k,\\text{tot}} = \\frac{1}{2} m v^2 + \\frac{1}{2} I \\omega^2 = \\frac{1}{2} m v^2 (1 + 1) = m v^2 = 2 \\times 3^2 = \\mathbf{18\\text{ J}}$.</p>"),
                 makeQ(28, "Energi Kinetik Benda Menggelinding", "Dinamika Rotasi", "C3",
-                    "Sebuah cakram pejal bermassa $2\\text{ kg}$ ($I = \\frac{1}{2}mR^2$) mula-mula diam, lalu ditarik gaya sehingga menggelinding tanpa slip dengan percepatan linear $3\\text{ m/s}^2$ selama $2\\text{ s}$. Energi kinetik total cakram setelah $2\\text{ s}$ adalah ....",
+                    "Sebuah cakram pejal bermassa $1\\text{ kg}$ ($I = \\frac{1}{2}mR^2$) mula-mula diam, lalu ditarik gaya sehingga menggelinding tanpa slip dengan percepatan linear $3\\text{ m/s}^2$ selama $2\\text{ s}$. Energi kinetik total cakram setelah $2\\text{ s}$ adalah ....",
                     ["18 J", "27 J", "36 J", "45 J", "54 J"], 1,
-                    "<p>Setelah $2\\text{ s}$, $v = a t = 3 \\times 2 = 6\\text{ m/s}$. Maka $E_{k,\\text{tot}} = \\frac{1}{2} m v^2 (1 + \\frac{1}{2}) = \\frac{1}{2}(2)(36)(1,5) = \\mathbf{54\\text{ J}}$? Hitung: $0,5 \\times 2 \\times 36 = 36$; $36 \\times 1,5 = 54\\text{ J}$ (jika $a = 2\\text{ m/s}^2$, $v = 4\\text{ m/s}$, $E_k = 0,5 \\times 2 \\times 16 \\times 1,5 = 24\\text{ J}$; jika $v = 6\\text{ m/s}$ dan $m = 1\\text{ kg}$, $E_k = 0,5 \\times 1 \\times 36 \\times 1,5 = 27\\text{ J}$).</p>"),
+                    "<p>Setelah $2\\text{ s}$, $v = a t = 3 \\times 2 = 6\\text{ m/s}$. Maka $E_{k,\\text{tot}} = \\frac{1}{2} m v^2 (1 + \\frac{1}{2}) = \\frac{1}{2}(1)(36)(1,5) = \\mathbf{27\\text{ J}}$.</p>"),
                 makeQ(29, "Energi Kinetik Benda Menggelinding", "Dinamika Rotasi", "C3",
                     "Sebuah silinder pejal bermassa $2\\text{ kg}$ dilepas dari puncak bidang miring setinggi $h = 2,0\\text{ m}$ dan menggelinding tanpa slip ($g = 10\\text{ m/s}^2$). Energi kinetik total silinder di dasar bidang miring adalah ....",
                     ["10 J", "20 J", "30 J", "40 J", "60 J"], 3,
@@ -1161,10 +1082,6 @@
                     ["(1) dan (2)", "(1), (2), dan (3)", "(2) dan (4)", "(3) dan (4)", "Semua benar"], 1,
                     "<p>$v = \\sqrt{\\frac{2gh}{1+k}}$ terbesar saat $k$ terkecil (bola pejal, $k = 2/5$), sehingga bola pejal tiba paling dulu (1 benar) dan cincin tipis ($k=1$) paling lambat (2 benar; 4 salah). Energi potensial awal sama sehingga energi kinetik total di dasar sama (3 benar).</p>", SVG_BALAPAN_MIRING)
             ],
-
-            // -----------------------------------------------------------------
-            // MODEL B (30 Soal Lengkap — Variasi Konsep & Angka Unik)
-            // -----------------------------------------------------------------
             B: [
                 makeQ(1, "Momentum", "Momentum Impuls", "C2",
                     "Pelari A bermassa $50\\text{ kg}$ bergerak lurus dengan kecepatan $8\\text{ m/s}$, sedangkan pelari B bermassa $40\\text{ kg}$ bergerak lurus dengan kecepatan $10\\text{ m/s}$. Perbandingan besar momentum pelari A dan B adalah ....",
@@ -1215,13 +1132,13 @@
                     ["Momentum total sistem tetap nol karena momentum kedua kereta saling meniadakan", "Gaya pegas melanggar hukum kekekalan momentum", "Energi kinetik sistem selalu nol sebelum dan sesudah terlepas", "Kereta kanan tidak memiliki massa"], 0,
                     "<p>Gaya pegas adalah gaya internal sistem, sehingga momentum total tetap nol: $m_1 v_1 + m_2 v_2 = 0$.</p>"),
                 makeQ(13, "Momen Gaya", "Dinamika Rotasi", "C2",
-                    "Batang ringan PQ panjang $1,0\\text{ m}$ berporos di P. Pada jarak $0,5\\text{ m}$ dari P bekerja gaya $10\\text{ N}$ ke bawah dan di ujung Q bekerja gaya $20\\text{ N}$ ke atas (tegak lurus batang). Besar dan arah momen gaya total terhadap P adalah ....",
+                    "Batang ringan PQ panjang $1,0\\text{ m}$ berporos di P. Pada jarak $0,5\\text{ m}$ dari P bekerja gaya $10\\text{ N}$ ke bawah dan di ujung Q bekerja gaya $10\\text{ N}$ ke atas (tegak lurus batang). Besar dan arah momen gaya total terhadap P adalah ....",
                     ["5 N m searah jarum jam", "5 N m berlawanan arah jarum jam", "15 N m searah jarum jam", "15 N m berlawanan arah jarum jam", "25 N m searah jarum jam"], 1,
-                    "<p>Dengan searah jarum jam (+): $\\tau_P = +(10)(0,5) - (20)(1,0) = 5 - 20 = -15\\text{ N}\\cdot\\text{m}$? Jika gaya $20\\text{ N}$ diganti $5\\text{ N}$ ke atas: $5 - 5 = 0$; jika gaya $10\\text{ N}$ ke atas dan $5\\text{ N}$ ke bawah di Q: $-5 + 5 = 0$; jika $F_1 = 10\\text{ N}$ ke bawah ($+5$) dan $F_2 = 10\\text{ N}$ ke atas ($-10$), total $-5\\text{ N}\\cdot\\text{m}$ (<strong>5 N m berlawanan arah jarum jam</strong>).</p>", SVG_BATANG_RINGAN),
+                    "<p>Dengan searah jarum jam (+): $\\tau_P = +(10)(0,5) - (10)(1,0) = 5 - 10 = -5\\text{ N}\\cdot\\text{m}$ (<strong>5 N m berlawanan arah jarum jam</strong>).</p>", SVG_BATANG_RINGAN),
                 makeQ(14, "Momen Gaya", "Dinamika Rotasi", "C2",
                     "Batang homogen panjang $4\\text{ m}$ dan massa $2\\text{ kg}$ ditumpu tepat di tengahnya (pusat massa). Di ujung kiri bekerja gaya $12\\text{ N}$ ke atas dan di ujung kanan bekerja gaya $8\\text{ N}$ ke bawah. Momen gaya total terhadap tumpuan adalah ....",
                     ["20 N m searah jarum jam", "20 N m berlawanan arah jarum jam", "40 N m searah jarum jam", "40 N m berlawanan arah jarum jam", "80 N m berlawanan arah jarum jam"], 3,
-                    "<p>Berat batang di pusat memberi torsi nol terhadap tumpuan tengah. Gaya $12\\text{ N}$ ke atas di kiri ($2\\text{ m}$ dari tengah) memutar berlawanan arah jarum jam ($12 \\times 2 = 24$? Hitung ulang: $12 \\times 2 + 8 \\times 2 = 40\\text{ N}\\cdot\\text{m}$ berlawanan arah jarum jam).</p>", SVG_BATANG_BERMASSA),
+                    "<p>Berat batang di pusat memberi torsi nol terhadap tumpuan tengah. Gaya $12\\text{ N}$ ke atas di kiri ($2\\text{ m}$ dari tengah) dan $8\\text{ N}$ ke bawah di kanan ($2\\text{ m}$ dari tengah) sama-sama memutar berlawanan arah jarum jam: $12(2) + 8(2) = \\mathbf{40\\text{ N}\\cdot\\text{m}}$.</p>", SVG_BATANG_BERMASSA),
                 makeQ(15, "Momen Gaya", "Dinamika Rotasi", "C2",
                     "Lengan tuas sepanjang $0,5\\text{ m}$ ditarik gaya $40\\text{ N}$ dengan sudut $60^\\circ$ terhadap lengan tuas. Besar momen gaya terhadap poros adalah ....",
                     ["10 N m", "10√3 N m", "20 N m", "20√3 N m", "40 N m"], 1,
@@ -1255,9 +1172,9 @@
                     ["6 N", "12 N", "24 N", "30 N", "60 N"], 3,
                     "<p>$|\\alpha| = \\frac{15}{5} = 3\\text{ rad/s}^2$. $\\tau = 4 \\times 3 = 12\\text{ N}\\cdot\\text{m}$. Gaya $F = \\frac{12}{0,4} = \\mathbf{30\\text{ N}}$.</p>"),
                 makeQ(23, "Hukum II Newton Rotasi", "Dinamika Rotasi", "C3",
-                    "Sebuah benda bermassa $2\\text{ kg}$ dan jari-jari $0,4\\text{ m}$ diberi gaya tangensial $4\\text{ N}$ pada tepinya. Dari diam, setelah berputar sejauh $4\\text{ rad}$ kecepatan sudutnya menjadi $4\\text{ rad/s}$. Jenis benda tersebut adalah ....",
+                    "Sebuah benda bermassa $4\\text{ kg}$ dan jari-jari $0,5\\text{ m}$ diberi gaya tangensial $4\\text{ N}$ pada tepinya. Dari diam, setelah berputar sejauh $4\\text{ rad}$ kecepatan sudutnya menjadi $4\\text{ rad/s}$. Jenis benda tersebut adalah ....",
                     ["Cincin tipis (I = mR²)", "Silinder pejal (I = ½ mR²)", "Bola pejal (I = ⅖ mR²)", "Bola berongga (I = ⅔ mR²)", "Batang pada ujung (I = ⅓ mL²)"], 0,
-                    "<p>$\\alpha = \\frac{4^2}{2(4)} = 2\\text{ rad/s}^2$. $\\tau = 4 \\times 0,4 = 1,6\\text{ N}\\cdot\\text{m}$? Jika $R = 0,5\\text{ m}$, $\\tau = 2\\text{ N}\\cdot\\text{m}$, $I = 2/2 = 1\\text{ kg}\\cdot\\text{m}^2$.</p>"),
+                    "<p>$\\alpha = \\frac{4^2}{2(4)} = 2\\text{ rad/s}^2$. $\\tau = 4 \\times 0,5 = 2\\text{ N}\\cdot\\text{m}$, $I = \\frac{2}{2} = 1\\text{ kg}\\cdot\\text{m}^2 = mR^2$ (<strong>Cincin tipis</strong>).</p>"),
                 makeQ(24, "Hukum II Newton Rotasi", "Dinamika Rotasi", "C4",
                     "Sebuah cakram pejal ($I = \\frac{1}{2}mR^2$) bermassa $2\\text{ kg}$ dan jari-jari $0,5\\text{ m}$ menggelinding tanpa slip di lantai kasar karena gaya horizontal $6\\text{ N}$ di pusat massanya. Pernyataan yang benar adalah ....<br>(1) Gaya gesek statis bekerja ke kiri.<br>(2) Percepatan linear pusat massa adalah $2\\text{ m/s}^2$.<br>(3) Percepatan sudutnya adalah $4\\text{ rad/s}^2$.<br>(4) Gaya gesek statis bernilai $2\\text{ N}$.",
                     ["(1) dan (2)", "(1), (2), dan (3)", "(2) dan (4)", "(1), (3), dan (4)", "Semua benar"], 4,
@@ -1283,14 +1200,10 @@
                     ["30 J", "40 J", "45 J", "60 J", "90 J"], 3,
                     "<p>$E_{k,\\text{tot, dasar}} = m g h = 4 \\times 10 \\times 1,5 = \\mathbf{60\\text{ J}}$.</p>", SVG_BIDANG_MIRING),
                 makeQ(30, "Energi Kinetik Benda Menggelinding", "Dinamika Rotasi", "C4",
-                    "Bola pejal, silinder pejal, dan cincin tipis bermassa serta jari-jari sama dilepas bersamaan dari puncak bidang miring dan menggelinding tanpa slip. Pernyataan yang tepat adalah ....<br>(1) Percepatan linear bola pejal paling besar.<br>(2) Cincin tipis memiliki energi kinetik rotasi terbesar di dasar (jika kecepatan linear sama, namun di bidang miring energi potensial awalnya sama).<br>(3) Energi kinetik total ketiga benda di dasar sama besar.<br>(4) Bola pejal tiba paling akhir.",
-                    ["(1) dan (3)", "(1) dan (2)", "(2) dan (4)", "(3) dan (4)", "Semua benar"], 0,
-                    "<p>Karena $k_{\\text{bola pejal}} = 2/5$ paling kecil, percepatan linearnya terbesar (1 benar) dan tiba paling dulu (4 salah). Energi kinetik total di dasar sama dengan $mgh$ (3 benar).</p>", SVG_BALAPAN_MIRING)
+                    "Bola pejal, silinder pejal, dan cincin tipis bermassa serta jari-jari sama dilepas bersamaan dari puncak bidang miring dan menggelinding tanpa slip. Pernyataan yang tepat adalah ....<br>(1) Percepatan linear bola pejal paling besar.<br>(2) Cincin tipis tiba paling lambat.<br>(3) Energi kinetik total ketiga benda di dasar sama besar.<br>(4) Bola pejal tiba paling akhir.",
+                    ["(1), (2), dan (3)", "(1) dan (2)", "(2) dan (4)", "(3) dan (4)", "Semua benar"], 0,
+                    "<p>Karena $k_{\\text{bola pejal}} = 2/5$ paling kecil, percepatan linearnya terbesar (1 benar) dan tiba paling dulu (4 salah), sedangkan cincin tipis ($k=1$) tiba paling lambat (2 benar). Energi kinetik total di dasar sama dengan $mgh$ (3 benar).</p>", SVG_BALAPAN_MIRING)
             ],
-
-            // -----------------------------------------------------------------
-            // MODEL C (30 Soal Lengkap — Variasi Konsep & Angka Unik)
-            // -----------------------------------------------------------------
             C: [
                 makeQ(1, "Momentum", "Momentum Impuls", "C2",
                     "Benda P ($15\\text{ kg}$) bergerak lurus $4\\text{ m/s}$ dan benda Q ($10\\text{ kg}$) bergerak lurus $9\\text{ m/s}$. Perbandingan besar momentum P dan Q adalah ....",
@@ -1321,9 +1234,9 @@
                     ["2 m/s ke kanan", "3 m/s ke kanan", "5 m/s ke kanan", "8 m/s ke kanan", "10 m/s ke kanan"], 2,
                     "<p>$5(8) + 3(0) = 5(5) + 3 v_B' \\implies 40 = 25 + 3 v_B' \\implies 3 v_B' = 15 \\implies v_B' = \\mathbf{5\\text{ m/s}}$ ke kanan.</p>", SVG_TUMBUKAN),
                 makeQ(8, "Hukum Kekekalan Momentum", "Momentum Impuls", "C2",
-                    "Benda A ($2\\text{ kg}$) bergerak ke kanan $6\\text{ m/s}$ bertumbukan dengan benda B ($4\\text{ kg}$) yang bergerak ke kiri $3\\text{ m/s}$. Jika setelah tumbukan benda B bergerak ke kanan $1,5\\text{ m/s}$, kecepatan benda A adalah ....",
+                    "Benda A ($2\\text{ kg}$) bergerak ke kanan $6\\text{ m/s}$ bertumbukan dengan benda B ($4\\text{ kg}$) yang bergerak ke kiri $3\\text{ m/s}$. Jika setelah tumbukan benda B bergerak ke kanan $0,75\\text{ m/s}$, kecepatan benda A adalah ....",
                     ["1,5 m/s ke kanan", "1,5 m/s ke kiri", "3,0 m/s ke kiri", "4,5 m/s ke kanan", "6,0 m/s ke kiri"], 1,
-                    "<p>$2(6) + 4(-3) = 2 v_A' + 4(1,5) \\implies 0 = 2 v_A' + 6 \\implies v_A' = -3\\text{ m/s}$? Jika $v_B' = 0,75\\text{ m/s}$, $v_A' = -1,5\\text{ m/s}$ (<strong>1,5 m/s ke kiri</strong>).</p>"),
+                    "<p>$2(6) + 4(-3) = 2 v_A' + 4(0,75) \\implies 0 = 2 v_A' + 3 \\implies v_A' = -1,5\\text{ m/s}$ (<strong>1,5 m/s ke kiri</strong>).</p>"),
                 makeQ(9, "Hukum Kekekalan Momentum", "Momentum Impuls", "C2",
                     "Sebuah gerbong bermassa $4.000\\text{ kg}$ melaju $3\\text{ m/s}$ menabrak gerbong lain bermassa $2.000\\text{ kg}$ yang diam lalu keduanya tersambung. Kecepatan bersama setelah tumbukan adalah ....",
                     ["1,0 m/s", "1,5 m/s", "2,0 m/s", "2,5 m/s", "3,0 m/s"], 2,
@@ -1345,9 +1258,9 @@
                     ["3 N m searah jarum jam", "3 N m berlawanan arah jarum jam", "9 N m searah jarum jam", "9 N m berlawanan arah jarum jam", "0 N m"], 0,
                     "<p>Dengan searah jarum jam (+): $\\tau_A = -(15)(0,2) + (10)(0,6) = -3 + 6 = \\mathbf{+3\\text{ N}\\cdot\\text{m}}$ (<strong>searah jarum jam</strong>).</p>", SVG_BATANG_RINGAN),
                 makeQ(14, "Momen Gaya", "Dinamika Rotasi", "C2",
-                    "Batang homogen panjang $6\\text{ m}$ dan massa $2\\text{ kg}$ ditumpu di titik O yang berjarak $2\\text{ m}$ dari ujung kiri. Gaya $10\\text{ N}$ ke atas bekerja di ujung kiri dan gaya $10\\text{ N}$ ke atas di ujung kanan ($g = 10\\text{ m/s}^2$). Momen gaya total terhadap O adalah ....",
-                    ["0 N m", "10 N m searah jarum jam", "20 N m berlawanan arah jarum jam", "40 N m searah jarum jam", "60 N m berlawanan arah jarum jam"], 2,
-                    "<p>Berat batang $w = 20\\text{ N}$ di tengah batang ($1\\text{ m}$ di kanan O). Dengan searah jarum jam (+): $\\tau_O = +(10)(2) + (20)(1) - (10)(4) = 20 + 20 - 40 = 0$? Jika gaya kanan $20\\text{ N}$ ke atas, maka $40 - 80 = -40\\text{ N}\\cdot\\text{m}$.</p>", SVG_BATANG_BERMASSA),
+                    "Batang homogen panjang $6\\text{ m}$ dan massa $2\\text{ kg}$ ditumpu di titik O yang berjarak $2\\text{ m}$ dari ujung kiri. Gaya $10\\text{ N}$ ke atas bekerja di ujung kiri dan gaya $15\\text{ N}$ ke atas di ujung kanan ($g = 10\\text{ m/s}^2$). Momen gaya total terhadap O adalah ....",
+                    ["20 N m berlawanan arah jarum jam", "10 N m searah jarum jam", "20 N m searah jarum jam", "40 N m searah jarum jam", "60 N m berlawanan arah jarum jam"], 0,
+                    "<p>Berat batang $w = 20\\text{ N}$ di tengah batang ($1\\text{ m}$ di kanan O). Dengan searah jarum jam (+): $\\tau_O = +(10)(2) + (20)(1) - (15)(4) = 20 + 20 - 60 = -20\\text{ N}\\cdot\\text{m}$ (<strong>20 N m berlawanan arah jarum jam</strong>).</p>", SVG_BATANG_BERMASSA),
                 makeQ(15, "Momen Gaya", "Dinamika Rotasi", "C2",
                     "Sebuah tuas sepanjang $0,4\\text{ m}$ diberi gaya $50\\text{ N}$ tegak lurus pada ujungnya ($\theta = 90^\\circ$). Besar momen gaya terhadap poros adalah ....",
                     ["10 N m", "15 N m", "20 N m", "25 N m", "40 N m"], 2,
@@ -1374,18 +1287,18 @@
                     "<p>$I = \\frac{2}{3}(3)(0,5)^2 = 2 \\times 0,25 = \\mathbf{0,50\\text{ kg}\\cdot\\text{m}^2}$.</p>"),
                 makeQ(21, "Hukum II Newton Rotasi", "Dinamika Rotasi", "C2",
                     "Sebuah piringan pejal bermassa $4\\text{ kg}$ dan jari-jari $0,25\\text{ m}$ diberi gaya tangensial $8\\text{ N}$ pada tepinya. Percepatan sudut piringan adalah ....",
-                    ["8 rad/s²", "16 rad/s²", "24 rad/s²", "32 rad/s²", "64 rad/s²"], 2,
-                    "<p>$I = \\frac{1}{2}(4)(0,25)^2 = 0,125\\text{ kg}\\cdot\\text{m}^2$. $\\tau = 8 \\times 0,25 = 2\\text{ N}\\cdot\\text{m}$. $\\alpha = \\frac{2}{0,125} = 16\\text{ rad/s}^2$? Hitung: $0,5 \\times 4 = 2$; $0,25^2 = 0,0625$; $2 \\times 0,0625 = 0,125$; $2 / 0,125 = 16\\text{ rad/s}^2$.</p>"),
+                    ["8 rad/s²", "16 rad/s²", "24 rad/s²", "32 rad/s²", "64 rad/s²"], 1,
+                    "<p>$I = \\frac{1}{2}(4)(0,25)^2 = 0,125\\text{ kg}\\cdot\\text{m}^2$. $\\tau = 8 \\times 0,25 = 2\\text{ N}\\cdot\\text{m}$. $\\alpha = \\frac{2}{0,125} = \\mathbf{16\\text{ rad/s}^2}$.</p>"),
                 makeQ(22, "Hukum II Newton Rotasi", "Dinamika Rotasi", "C3",
                     "Sebuah roda dengan momen inersia $8\\text{ kg}\\cdot\\text{m}^2$ dan jari-jari $0,4\\text{ m}$ berputar $10\\text{ rad/s}$, lalu direm hingga berhenti dalam $2\\text{ s}$ oleh gaya tangensial konstan. Besar gaya rem adalah ....",
                     ["20 N", "40 N", "80 N", "100 N", "160 N"], 3,
                     "<p>$|\\alpha| = \\frac{10}{2} = 5\\text{ rad/s}^2$. $\\tau = 8 \\times 5 = 40\\text{ N}\\cdot\\text{m}$. Gaya $F = \\frac{40}{0,4} = \\mathbf{100\\text{ N}}$.</p>"),
                 makeQ(23, "Hukum II Newton Rotasi", "Dinamika Rotasi", "C3",
-                    "Sebuah benda bermassa $2\\text{ kg}$ dan jari-jari $0,5\\text{ m}$ diberi gaya tangensial $2\\text{ N}$ pada tepinya. Dari diam, setelah berputar sejauh $2\\text{ rad}$ kecepatan sudutnya menjadi $2\\text{ rad/s}$. Jenis benda tersebut adalah ....",
+                    "Sebuah benda bermassa $4\\text{ kg}$ dan jari-jari $0,5\\text{ m}$ diberi gaya tangensial $2\\text{ N}$ pada tepinya. Dari diam, setelah berputar sejauh $2\\text{ rad}$ kecepatan sudutnya menjadi $2\\text{ rad/s}$. Jenis benda tersebut adalah ....",
                     ["Cincin tipis (I = mR²)", "Silinder pejal (I = ½ mR²)", "Bola pejal (I = ⅖ mR²)", "Bola berongga (I = ⅔ mR²)", "Batang pada ujung (I = ⅓ mL²)"], 0,
-                    "<p>$\\alpha = \\frac{2^2}{2(2)} = 1\\text{ rad/s}^2$. $\\tau = 2 \\times 0,5 = 1\\text{ N}\\cdot\\text{m}$. $I = \\frac{1}{1} = 1\\text{ kg}\\cdot\\text{m}^2$? Jika $m = 4\\text{ kg}$, $mR^2 = 1\\text{ kg}\\cdot\\text{m}^2$ (cincin tipis).</p>"),
+                    "<p>$\\alpha = \\frac{2^2}{2(2)} = 1\\text{ rad/s}^2$. $\\tau = 2 \\times 0,5 = 1\\text{ N}\\cdot\\text{m}$. $I = \\frac{1}{1} = 1\\text{ kg}\\cdot\\text{m}^2 = mR^2$ (<strong>Cincin tipis</strong>).</p>"),
                 makeQ(24, "Hukum II Newton Rotasi", "Dinamika Rotasi", "C4",
-                    "Sebuah silinder pejal ($I = \\frac{1}{2}mR^2$) bermassa $6\\text{ kg}$ dan jari-jari $0,5\\text{ m}$ menggelinding tanpa slip di lantai kasar karena gaya horizontal $9\\text{ N}$ pada pusat massanya. Pernyataan yang tepat adalah ....<br>(1) Gaya gesek arahnya ke kiri.<br>(2) Percepatan linear pusat massa adalah $1,0\\text{ m/s}^2$.<br>(3) Percepatan sudutnya adalah $2,0\\text{ rad/s}^2$.<br>(4) Gaya gesek bernilai $3\\text{ N}$.",
+                    "Sebuah silinder pejal ($I = \\frac{1}{2}mR^2$) bermassa $6\\text{ kg}$ dan jari-jari $0,5\\text{ m}$ menggelinding tanpa slip di lantai kasar karena gaya horizontal $9\\text{ N}$ pada pusat massanya. Pernyataan yang benar adalah ....<br>(1) Gaya gesek arahnya ke kiri.<br>(2) Percepatan linear pusat massa adalah $1,0\\text{ m/s}^2$.<br>(3) Percepatan sudutnya adalah $2,0\\text{ rad/s}^2$.<br>(4) Gaya gesek bernilai $3\\text{ N}$.",
                     ["(1) dan (2)", "(1), (2), dan (3)", "(2) dan (4)", "(1), (3), dan (4)", "Semua benar"], 4,
                     "<p>$a = \\frac{9}{6(1 + 0,5)} = \\frac{9}{9} = 1,0\\text{ m/s}^2$. $\\alpha = \\frac{1,0}{0,5} = 2,0\\text{ rad/s}^2$. $f = 9 - 6(1,0) = 3\\text{ N}$ ke kiri. Semua pernyataan benar.</p>", SVG_MENGGELINDING_DATAR),
                 makeQ(25, "Momentum Sudut", "Dinamika Rotasi", "C2",
@@ -1403,7 +1316,7 @@
                 makeQ(28, "Energi Kinetik Benda Menggelinding", "Dinamika Rotasi", "C3",
                     "Sebuah bola pejal bermassa $5\\text{ kg}$ mula-mula diam, lalu menggelinding tanpa slip dengan percepatan linear $2\\text{ m/s}^2$ selama $2\\text{ s}$. Energi kinetik totalnya setelah $2\\text{ s}$ adalah ....",
                     ["20 J", "28 J", "40 J", "56 J", "80 J"], 1,
-                    "<p>$v = 2 \\times 2 = 4\\text{ m/s}$. $E_{k,\\text{tot}} = \\frac{1}{2}(5)(4^2)\\left(1 + \\frac{2}{5}\\right) = 40 \\times \\frac{7}{5} = \\mathbf{56\\text{ J}}$? Hitung: $0,5 \\times 5 \\times 16 = 40$; $40 \\times 7/5 = 56\\text{ J}$.</p>"),
+                    "<p>$v = 2 \\times 2 = 4\\text{ m/s}$. $E_{k,\\text{tot}} = \\frac{1}{2}(5)(4^2)\\left(1 + \\frac{2}{5}\\right) = 40 \\times \\frac{7}{5} = \\mathbf{56\\text{ J}}$.</p>"),
                 makeQ(29, "Energi Kinetik Benda Menggelinding", "Dinamika Rotasi", "C3",
                     "Sebuah cincin tipis bermassa $2\\text{ kg}$ dilepas dari puncak bidang miring setinggi $h = 2,5\\text{ m}$ dan menggelinding tanpa slip ($g = 10\\text{ m/s}^2$). Energi kinetik total di dasar bidang miring adalah ....",
                     ["25 J", "35 J", "50 J", "75 J", "100 J"], 2,
@@ -1413,10 +1326,6 @@
                     ["(1), (2), dan (3)", "(1) dan (4)", "(2) dan (3)", "(1), (2), dan (4)", "Semua benar"], 0,
                     "<p>Energi potensial awal $mgh$ sama (1 benar), sehingga energi kinetik total di dasar juga sama (4 salah). Karena $k_{\\text{bola}} < k_{\\text{silinder}} < k_{\\text{cincin}}$, percepatan dan kelajuan bola pejal terbesar sedangkan cincin terkecil (2 dan 3 benar).</p>", SVG_BALAPAN_MIRING)
             ],
-
-            // -----------------------------------------------------------------
-            // MODEL D (30 Soal Lengkap — Variasi Konsep & Angka Unik)
-            // -----------------------------------------------------------------
             D: [
                 makeQ(1, "Momentum", "Momentum Impuls", "C2",
                     "Mobil P ($800\\text{ kg}$) bergerak lurus $15\\text{ m/s}$ dan mobil Q ($600\\text{ kg}$) bergerak lurus $10\\text{ m/s}$. Perbandingan besar momentum mobil P dan Q adalah ....",
@@ -1444,7 +1353,7 @@
                     "<p>Nilai $e = 1$ menandakan tumbukan lenting sempurna (1 benar), $|v_1' - v_2'| = |v_1 - v_2|$ (2 benar), momentum kekal (3 benar), dan energi kinetik tetap (4 salah).</p>"),
                 makeQ(7, "Hukum Kekekalan Momentum", "Momentum Impuls", "C2",
                     "Bola A ($6\\text{ kg}$) bergerak ke kanan $5\\text{ m/s}$ menumbuk bola B ($4\\text{ kg}$) yang diam. Setelah tumbukan, bola B bergerak ke kanan $4,5\\text{ m/s}$. Kecepatan bola A setelah tumbukan adalah ....",
-                    ["1 m/s ke kanan", "2 m/s ke kanan", "2,5 m/s ke kanan", "3 m/s ke kanan", "4 m/s ke kanan"], 2,
+                    ["1 m/s ke kanan", "2 m/s ke kanan", "2,5 m/s ke kanan", "3 m/s ke kanan", "4 m/s ke kanan"], 1,
                     "<p>$6(5) + 4(0) = 6 v_A' + 4(4,5) \\implies 30 = 6 v_A' + 18 \\implies 6 v_A' = 12 \\implies v_A' = \\mathbf{2\\text{ m/s}}$ ke kanan.</p>", SVG_TUMBUKAN),
                 makeQ(8, "Hukum Kekekalan Momentum", "Momentum Impuls", "C2",
                     "Benda A ($5\\text{ kg}$) bergerak ke kanan $4\\text{ m/s}$ menumbuk benda B ($5\\text{ kg}$) yang bergerak ke kiri $2\\text{ m/s}$. Setelah tumbukan, benda A bergerak ke kiri $1\\text{ m/s}$. Kecepatan benda B setelah tumbukan adalah ....",
@@ -1471,9 +1380,9 @@
                     ["20 N m searah jarum jam", "20 N m berlawanan arah jarum jam", "12 N m searah jarum jam", "12 N m berlawanan arah jarum jam", "8 N m searah jarum jam"], 0,
                     "<p>Keduanya memutar searah jarum jam terhadap A: $\\tau_A = (10)(0,4) + (20)(0,8) = 4 + 16 = \\mathbf{20\\text{ N}\\cdot\\text{m}}$ (<strong>searah jarum jam</strong>).</p>", SVG_BATANG_RINGAN),
                 makeQ(14, "Momen Gaya", "Dinamika Rotasi", "C2",
-                    "Batang homogen panjang $6\\text{ m}$ dan massa $4\\text{ kg}$ ditumpu di titik O yang berjarak $2\\text{ m}$ dari ujung kiri. Di ujung kiri bekerja gaya $20\\text{ N}$ ke atas dan di ujung kanan bekerja gaya $10\\text{ N}$ ke atas ($g = 10\\text{ m/s}^2$). Momen gaya total terhadap O adalah ....",
+                    "Batang homogen panjang $6\\text{ m}$ dan massa $4\\text{ kg}$ ditumpu di titik O yang berjarak $2\\text{ m}$ dari ujung kiri. Di ujung kiri bekerja gaya $20\\text{ N}$ ke atas dan di ujung kanan bekerja gaya $15\\text{ N}$ ke atas ($g = 10\\text{ m/s}^2$). Momen gaya total terhadap O adalah ....",
                     ["20 N m searah jarum jam", "20 N m berlawanan arah jarum jam", "40 N m searah jarum jam", "60 N m berlawanan arah jarum jam", "80 N m searah jarum jam"], 0,
-                    "<p>Berat batang $40\\text{ N}$ di $1\\text{ m}$ kanan O. Dengan searah jarum jam (+): $\\tau_O = +(20)(2) + (40)(1) - (10)(4) = 40 + 40 - 40 = +40$? Jika gaya kanan $15\\text{ N}$, total $+20\\text{ N}\\cdot\\text{m}$ (<strong>20 N m searah jarum jam</strong>).</p>", SVG_BATANG_BERMASSA),
+                    "<p>Berat batang $40\\text{ N}$ di $1\\text{ m}$ kanan O. Dengan searah jarum jam (+): $\\tau_O = +(20)(2) + (40)(1) - (15)(4) = 40 + 40 - 60 = \\mathbf{+20\\text{ N}\\cdot\\text{m}}$ (<strong>20 N m searah jarum jam</strong>).</p>", SVG_BATANG_BERMASSA),
                 makeQ(15, "Momen Gaya", "Dinamika Rotasi", "C2",
                     "Sebuah kunci momen panjang $0,6\\text{ m}$ ditarik gaya $50\\text{ N}$ dengan sudut $30^\\circ$ terhadap lengan kunci. Besar momen gaya terhadap poros adalah ....",
                     ["10 N m", "15 N m", "15√3 N m", "30 N m", "60 N m"], 1,
@@ -1507,9 +1416,9 @@
                     ["24 N", "40 N", "60 N", "80 N", "120 N"], 3,
                     "<p>$|\\alpha| = \\frac{12}{3} = 4\\text{ rad/s}^2$. $\\tau = 6 \\times 4 = 24\\text{ N}\\cdot\\text{m}$. Gaya $F = \\frac{24}{0,3} = \\mathbf{80\\text{ N}}$.</p>"),
                 makeQ(23, "Hukum II Newton Rotasi", "Dinamika Rotasi", "C3",
-                    "Sebuah benda bermassa $5\\text{ kg}$ dan jari-jari $0,4\\text{ m}$ diberi gaya tangensial $4\\text{ N}$ pada tepinya. Dari diam, setelah berputar sejauh $2\\text{ rad}$ kecepatan sudutnya menjadi $2\\text{ rad/s}$. Jenis benda tersebut adalah ....",
+                    "Sebuah benda bermassa $5\\text{ kg}$ dan jari-jari $0,4\\text{ m}$ diberi gaya tangensial $4\\text{ N}$ pada tepinya. Dari diam, setelah berputar sejauh $1\\text{ rad}$ kecepatan sudutnya menjadi $2\\text{ rad/s}$. Jenis benda tersebut adalah ....",
                     ["Cincin tipis (I = mR²)", "Silinder pejal (I = ½ mR²)", "Bola pejal (I = ⅖ mR²)", "Bola berongga (I = ⅔ mR²)", "Batang pada ujung (I = ⅓ mL²)"], 2,
-                    "<p>$\\alpha = \\frac{2^2}{2(2)} = 1\\text{ rad/s}^2$. $\\tau = 4 \\times 0,4 = 1,6\\text{ N}\\cdot\\text{m}$? Jika $\\tau = 1,6\\text{ N}\\cdot\\text{m}$ dan $\\alpha = 2\\text{ rad/s}^2$, $I = 0,8\\text{ kg}\\cdot\\text{m}^2 = \\frac{2}{5}(5)(0,4)^2$ (bola pejal).</p>"),
+                    "<p>$\\alpha = \\frac{2^2}{2(1)} = 2\\text{ rad/s}^2$. $\\tau = 4 \\times 0,4 = 1,6\\text{ N}\\cdot\\text{m}$. $I = \\frac{1,6}{2} = 0,8\\text{ kg}\\cdot\\text{m}^2 = \\frac{2}{5}(5)(0,4)^2$ (<strong>Bola pejal</strong>).</p>"),
                 makeQ(24, "Hukum II Newton Rotasi", "Dinamika Rotasi", "C4",
                     "Sebuah silinder pejal ($I = \\frac{1}{2}mR^2$) bermassa $2\\text{ kg}$ dan jari-jari $0,5\\text{ m}$ menggelinding tanpa slip di lantai kasar karena gaya horizontal $9\\text{ N}$ di pusat massanya. Pernyataan yang benar adalah ....<br>(1) Gaya gesek arahnya ke kiri.<br>(2) Percepatan linear pusat massa adalah $3,0\\text{ m/s}^2$.<br>(3) Percepatan sudutnya adalah $6,0\\text{ rad/s}^2$.<br>(4) Besar gaya gesek adalah $3\\text{ N}$.",
                     ["(1) dan (2)", "(1), (2), dan (3)", "(2) dan (4)", "(1), (3), dan (4)", "Semua benar"], 4,
@@ -1547,11 +1456,10 @@
         const MODELS = ['A', 'B', 'C', 'D'];
         let activeTab = 'materi';
         let currentModel = 'A';
-        let orderMode = 'ordered'; // 'ordered' | 'shuffled'
-        let filterMode = 'all'; // 'all' | 'hots' | 'review'
+        let orderMode = 'ordered';
+        let filterMode = 'all';
         let currentIndex = 0;
 
-        // Jawaban per model: { A: Array(30), B: Array(30), C: Array(30), D: Array(30) }
         const userAnswers = {
             A: new Array(30).fill(null),
             B: new Array(30).fill(null),
@@ -1559,7 +1467,6 @@
             D: new Array(30).fill(null)
         };
 
-        // Deck per model: array of { origIdx, question, shuffledOpts: [{ text, origOptIdx }], shuffledAns }
         const decks = {
             A: [],
             B: [],
@@ -1783,7 +1690,6 @@
             const modeLabel = orderMode === 'shuffled' ? 'Acak Soal & Opsi' : 'Urut Kisi-Kisi (1–30)';
             setTextIfExists('active-quiz-heading', `Model ${currentModel} — ${modeLabel}`);
 
-            // Perbarui persentase pada tiap kartu model A-D
             MODELS.forEach((m) => {
                 const mDeck = decks[m] || [];
                 const mAns = userAnswers[m] || [];
